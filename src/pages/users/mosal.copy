@@ -1,0 +1,281 @@
+import React, { useState } from 'react';
+import {
+  Modal,
+  ModalVariant,
+  Button,
+  Form,
+  FormGroup,
+  TextInput,
+  Select,
+  SelectOption,
+  SelectVariant,
+  Checkbox,
+  ActionGroup,
+  Alert
+} from '@patternfly/react-core';
+
+const UserAddModal = () => {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [formData, setFormData] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    username: '',
+    password: '',
+    confirmPassword: '',
+    role: '',
+    notifications: false,
+    terms: false
+  });
+  const [isRoleOpen, setIsRoleOpen] = useState(false);
+  const [errors, setErrors] = useState({});
+
+  const roles = [
+    { value: 'admin', label: 'Administrador' },
+    { value: 'editor', label: 'Editor' },
+    { value: 'viewer', label: 'Visualizador' }
+  ];
+
+  const handleModalToggle = () => {
+    setIsModalOpen(!isModalOpen);
+    setErrors({});
+    setFormData({
+      firstName: '',
+      lastName: '',
+      email: '',
+      username: '',
+      password: '',
+      confirmPassword: '',
+      role: '',
+      notifications: false,
+      terms: false
+    });
+  };
+
+  const handleInputChange = (value, name) => {
+    setFormData(prev => ({ ...prev, [name]: value }));
+    if (errors[name]) {
+      setErrors(prev => ({ ...prev, [name]: '' }));
+    }
+  };
+
+  const validateForm = () => {
+    const newErrors = {};
+    
+    if (!formData.firstName) newErrors.firstName = 'Nombre es requerido';
+    if (!formData.lastName) newErrors.lastName = 'Apellido es requerido';
+    if (!formData.email) {
+      newErrors.email = 'Email es requerido';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      newErrors.email = 'Email no válido';
+    }
+    if (!formData.username) newErrors.username = 'Usuario es requerido';
+    if (!formData.password) {
+      newErrors.password = 'Contraseña es requerida';
+    } else if (formData.password.length < 8) {
+      newErrors.password = 'Mínimo 8 caracteres';
+    }
+    if (formData.password !== formData.confirmPassword) {
+      newErrors.confirmPassword = 'Las contraseñas no coinciden';
+    }
+    if (!formData.role) newErrors.role = 'Rol es requerido';
+    if (!formData.terms) newErrors.terms = 'Debes aceptar los términos';
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (validateForm()) {
+      // Aquí iría la lógica para enviar los datos
+      console.log('Formulario válido:', formData);
+      handleModalToggle();
+    }
+  };
+
+  return (
+    <>
+      <Button variant="primary" onClick={handleModalToggle}>
+        Registrar Usuario
+      </Button>
+
+      <Modal
+        variant={ModalVariant.medium}
+        title="Registro de Nuevo Usuario"
+        isOpen={isModalOpen}
+        onClose={handleModalToggle}
+        actions={[
+          <Button key="confirm" variant="primary" onClick={handleSubmit}>
+            Registrar
+          </Button>,
+          <Button key="cancel" variant="link" onClick={handleModalToggle}>
+            Cancelar
+          </Button>
+        ]}
+      >
+        <Form onSubmit={handleSubmit}>
+          {Object.keys(errors).length > 0 && (
+            <Alert variant="danger" title="Por favor corrige los siguientes errores:" isInline />
+          )}
+
+          <FormGroup
+            label="Nombre"
+            isRequired
+            fieldId="firstName"
+            validated={errors.firstName ? 'error' : 'default'}
+            helperTextInvalid={errors.firstName}
+          >
+            <TextInput
+              id="firstName"
+              name="firstName"
+              value={formData.firstName}
+              onChange={(value) => handleInputChange(value, 'firstName')}
+              validated={errors.firstName ? 'error' : 'default'}
+            />
+          </FormGroup>
+
+          <FormGroup
+            label="Apellido"
+            isRequired
+            fieldId="lastName"
+            validated={errors.lastName ? 'error' : 'default'}
+            helperTextInvalid={errors.lastName}
+          >
+            <TextInput
+              id="lastName"
+              name="lastName"
+              value={formData.lastName}
+              onChange={(value) => handleInputChange(value, 'lastName')}
+              validated={errors.lastName ? 'error' : 'default'}
+            />
+          </FormGroup>
+
+          <FormGroup
+            label="Email"
+            isRequired
+            fieldId="email"
+            validated={errors.email ? 'error' : 'default'}
+            helperTextInvalid={errors.email}
+          >
+            <TextInput
+              id="email"
+              name="email"
+              type="email"
+              value={formData.email}
+              onChange={(value) => handleInputChange(value, 'email')}
+              validated={errors.email ? 'error' : 'default'}
+            />
+          </FormGroup>
+
+          <FormGroup
+            label="Nombre de Usuario"
+            isRequired
+            fieldId="username"
+            validated={errors.username ? 'error' : 'default'}
+            helperTextInvalid={errors.username}
+          >
+            <TextInput
+              id="username"
+              name="username"
+              value={formData.username}
+              onChange={(value) => handleInputChange(value, 'username')}
+              validated={errors.username ? 'error' : 'default'}
+            />
+          </FormGroup>
+
+          <FormGroup
+            label="Contraseña"
+            isRequired
+            fieldId="password"
+            validated={errors.password ? 'error' : 'default'}
+            helperTextInvalid={errors.password}
+          >
+            <TextInput
+              id="password"
+              name="password"
+              type="password"
+              value={formData.password}
+              onChange={(value) => handleInputChange(value, 'password')}
+              validated={errors.password ? 'error' : 'default'}
+            />
+          </FormGroup>
+
+          <FormGroup
+            label="Confirmar Contraseña"
+            isRequired
+            fieldId="confirmPassword"
+            validated={errors.confirmPassword ? 'error' : 'default'}
+            helperTextInvalid={errors.confirmPassword}
+          >
+            <TextInput
+              id="confirmPassword"
+              name="confirmPassword"
+              type="password"
+              value={formData.confirmPassword}
+              onChange={(value) => handleInputChange(value, 'confirmPassword')}
+              validated={errors.confirmPassword ? 'error' : 'default'}
+            />
+          </FormGroup>
+
+          <FormGroup
+            label="Rol"
+            isRequired
+            fieldId="role"
+            validated={errors.role ? 'error' : 'default'}
+            helperTextInvalid={errors.role}
+          >
+            <Select
+              variant={SelectVariant.single}
+              isOpen={isRoleOpen}
+              onToggle={() => setIsRoleOpen(!isRoleOpen)}
+              onSelect={(event, value) => {
+                handleInputChange(value, 'role');
+                setIsRoleOpen(false);
+              }}
+              selections={formData.role}
+              placeholderText="Seleccionar rol"
+            >
+              {roles.map((role) => (
+                <SelectOption key={role.value} value={role.value}>
+                  {role.label}
+                </SelectOption>
+              ))}
+            </Select>
+          </FormGroup>
+
+          <FormGroup fieldId="notifications">
+            <Checkbox
+              id="notifications"
+              name="notifications"
+              label="Recibir notificaciones por email"
+              isChecked={formData.notifications}
+              onChange={(checked) => setFormData(prev => ({ ...prev, notifications: checked }))}
+            />
+          </FormGroup>
+
+          <FormGroup
+            fieldId="terms"
+            validated={errors.terms ? 'error' : 'default'}
+            helperTextInvalid={errors.terms}
+          >
+            <Checkbox
+              id="terms"
+              name="terms"
+              label="Acepto los términos y condiciones"
+              isChecked={formData.terms}
+              onChange={(checked) => {
+                setFormData(prev => ({ ...prev, terms: checked }));
+                if (errors.terms) {
+                  setErrors(prev => ({ ...prev, terms: '' }));
+                }
+              }}
+            />
+          </FormGroup>
+        </Form>
+      </Modal>
+    </>
+  );
+};
+
+export default UserAddModal;
